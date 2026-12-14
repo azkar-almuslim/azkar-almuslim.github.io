@@ -152,6 +152,12 @@
     const tg1 = el('button', 'pt-toggle' + (S.alarm.on ? ' on' : ''), null, () => { S.alarm.on = !S.alarm.on; save(); updateBar(); openPrayer(); });
     tg1.append(el('span', '', 'تنبيه داخل التطبيق'), el('i', '', null));
     nodes.push(tg1);
+    // اختيار صوت المنبه (نغمة / أذان)
+    const sb = el('button', 'pt-toggle snd-pick', null, () => window.AzkarSound && AzkarSound.openPicker());
+    const sl = el('b', '', '…');
+    sb.append(el('span', '', 'صوت المنبه'), sl);
+    window.AzkarSound && AzkarSound.label().then(t => { sl.textContent = t + ' ‹'; });
+    nodes.push(sb);
     if (t) {
       nodes.push(el('button', 'pt-btn pri', 'إضافة منبه الفجر لتقويم الجهاز (٣٠ يوماً)', downloadICS));
       if (S.alarm.icsUntil) {
@@ -166,7 +172,6 @@
       row.append(el('button', 'pt-btn', 'السماح بالإشعارات', async () => { try { await Notification.requestPermission(); } catch (e) {} openPrayer(); }));
     if ('wakeLock' in navigator)
       row.append(el('button', 'pt-btn' + (wakeLock ? ' on' : ''), wakeLock ? 'إيقاف إبقاء الشاشة' : 'إبقاء الشاشة مضاءة', toggleWake));
-    row.append(el('button', 'pt-btn', 'تجربة صوت المنبه', () => { ctx(); beep(); }));
     nodes.push(row);
     nodes.push(el('p', 'pt-note', 'على iPhone لا يسمح Safari لأي موقع بتشغيل منبه والتطبيق مغلق. لذلك أضف منبه الفجر لتقويم الجهاز: يعمل دائماً حتى والتطبيق مغلق وبدون إنترنت. ويعمل التنبيه داخل التطبيق إذا كان مفتوحاً (يمكنك إبقاء الشاشة مضاءة أثناء الشحن).'));
 
@@ -243,7 +248,7 @@
     });
     buzz([200, 120, 200]);
   }
-  function stopAlarm() { clearInterval(beepT); beepT = null; const o = $('alarmOv'); o && o.remove(); }
+  function stopAlarm() { clearInterval(beepT); beepT = null; window.AzkarSound && AzkarSound.stop(); const o = $('alarmOv'); o && o.remove(); }
   function fireAlarm(fajr) {
     stopAlarm();
     const ov = el('div', 'alarm-ov', null); ov.id = 'alarmOv'; ov.setAttribute('role', 'alertdialog');
@@ -256,8 +261,9 @@
       el('button', 'pt-btn pri', 'استيقظت', () => { S.alarm.snooze = 0; save(); stopAlarm(); }),
       el('button', 'pt-btn', 'غفوة ٥ دقائق', () => { S.alarm.snooze = Date.now() + 5 * 60e3; save(); stopAlarm(); }));
     bx.append(btns); ov.append(bx); document.body.append(ov);
-    beep(); let n = 0;
-    beepT = setInterval(() => { beep(); if (++n > 60) clearInterval(beepT); }, 1600);
+    buzz([200, 120, 200]);
+    if (window.AzkarSound) AzkarSound.startAlarm();
+    else { beep(); let n = 0; beepT = setInterval(() => { beep(); if (++n > 60) clearInterval(beepT); }, 1600); }
     notify(`أذان الفجر ${fmtT(fajr)} — بعد ${fmtDur(fajr - new Date())}`);
   }
   function notify(body) {

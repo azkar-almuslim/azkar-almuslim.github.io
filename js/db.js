@@ -2,7 +2,7 @@
  * سجل لكل يوم: { date:'YYYY-MM-DD', morning:{pct,done,total,at,onTime}, evening:{...}, taps:n } */
 (function (root) {
   'use strict';
-  const NAME = 'azkar-db', VER = 1, STORE = 'days';
+  const NAME = 'azkar-db', VER = 2, STORE = 'days', SOUNDS = 'sounds';
   let dbp = null, mem = null; // mem: بديل في الذاكرة إن لم تتوفر IndexedDB
 
   function open() {
@@ -13,6 +13,8 @@
         rq.onupgradeneeded = () => {
           const db = rq.result;
           if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'date' });
+          // أصوات أذان يضيفها المستخدم من جهازه: { id, name, blob, size, added }
+          if (!db.objectStoreNames.contains(SOUNDS)) db.createObjectStore(SOUNDS, { keyPath: 'id' });
         };
         rq.onsuccess = () => resolve(rq.result);
         rq.onerror = () => { mem = new Map(); resolve(null); };
@@ -23,8 +25,8 @@
     return dbp;
   }
 
-  const tx = (db, mode, fn) => new Promise((res, rej) => {
-    const t = db.transaction(STORE, mode), s = t.objectStore(STORE);
+  const tx = (db, mode, fn, store) => new Promise((res, rej) => {
+    const t = db.transaction(store || STORE, mode), s = t.objectStore(store || STORE);
     let out; const r = fn(s);
     if (r) r.onsuccess = () => { out = r.result; };
     t.oncomplete = () => res(out);
@@ -68,5 +70,16 @@
     return rows.length;
   }
 
-  root.AzkarDB = { open, get, update, range, all, importAll };
+  /* أصوات المستخدم */
+  const memS = new Map();
+  async function soundPut(rec) { const db = await open(); if (!db) { memS.set(rec.id, rec); return; } await tx(db, 'readwrite', s => s.put(rec), SOUNDS); }
+  async function soundGet(id) { const db = await open(); if (!db) return memS.get(id) || null; return (await tx(db, 'readonly', s => s.get(id), SOUNDS)) || null; }
+  async function soundDel(id) { const db = await open(); if (!db) { memS.delete(id); return; } await tx(db, 'readwrite', s => s.delete(id), SOUNDS); }
+  async function soundList() {
+    const db = await open();
+    const rows = !db ? [...memS.values()] : ((await tx(db, 'readonly', s => s.getAll(), SOUNDS)) || []);
+    return rows.map(({ id, name, size, added }) => ({ id, name, size, added })).sort((a, b) => a.added - b.added);
+  }
+
+  root.AzkarDB = { open, get, update, range, all, importAll, soundPut, soundGet, soundDel, soundList };
 })(window);

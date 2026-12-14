@@ -1,5 +1,5 @@
 /* Service Worker for أذكار وسبحة المسلم (Azkar Al Muslim) */
-const CACHE_NAME = 'azkar-muslim-v3';
+const CACHE_NAME = 'azkar-muslim-v4';
 const FONT_CACHE = 'azkar-fonts-v1';
 
 const CORE_ASSETS = [
@@ -14,7 +14,9 @@ const CORE_ASSETS = [
   './js/db.js',
   './js/prayer.js',
   './js/progress.js',
-  './js/share.js'
+  './js/share.js',
+  './js/sounds.js',
+  './adhan/list.json'
 ];
 
 // Install: Cache all core application assets immediately
@@ -42,7 +44,7 @@ self.addEventListener('activate', (event) => {
       caches.keys().then((keys) => {
         return Promise.all(
           keys.map((key) => {
-            if (key !== CACHE_NAME && key !== FONT_CACHE) {
+            if (key !== CACHE_NAME && key !== FONT_CACHE && !key.startsWith('azkar-adhan')) {
               console.log('[SW] Deleting old cache:', key);
               return caches.delete(key);
             }
@@ -84,6 +86,19 @@ self.addEventListener('fetch', (event) => {
             });
         });
       })
+    );
+    return;
+  }
+
+  // 1b. Adhan audio files: cache-first in their own cache (downloaded on demand)
+  if (url.origin === self.location.origin && /\/adhan\/[^/]+\.(mp3|m4a|aac|ogg|wav)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open('azkar-adhan-v1').then((cache) =>
+        cache.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }))
+      )
     );
     return;
   }
