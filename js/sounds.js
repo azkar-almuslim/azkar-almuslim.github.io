@@ -6,7 +6,8 @@
   const SHORT_SEC = 25;            // «التكبيرات فقط»: أول ٢٥ ثانية
   const MAX_UPLOAD = 15 * 1024 * 1024;
 
-  S.alarm.sound = S.alarm.sound || 'tone:chime';
+  // الافتراضي: أذان المسجد النبوي (وإن تعذّر تحميله تُستخدم النغمة الهادئة تلقائياً)
+  S.alarm.sound = S.alarm.sound || 'adhan:madinah-ejaz215';
   S.alarm.len = S.alarm.len === 'short' ? 'short' : 'full';
 
   /* ---------- النغمات المدمجة (تُولَّد برمجياً، بدون ملفات) ---------- */
@@ -182,6 +183,21 @@
     nodes.push(el('button', 'pt-btn', '+ إضافة أذان من جهازك (MP3)', upload));
     nodes.push(el('p', 'pt-note', 'أضف أذان المؤذن الذي تحبه من ملفاتك. يُحفظ على جهازك فقط ويعمل بدون إنترنت.'));
 
+    /* الأذان كمنبه والتطبيق مغلق (iPhone): نغمة ٣٠ ثانية تُضبط لتنبيهات التقويم */
+    if (!S.alarm.sound.startsWith('tone:')) {
+      sec('الأذان والتطبيق مغلق (iPhone)');
+      nodes.push(el('p', 'pt-note', 'منبه التقويم يشغّل نغمة «تنبيهات التقويم» في الجهاز. اجعلها أول ٣٠ ثانية من الأذان المختار:'));
+      const g = el('div', 'gd-box on', null);
+      const st = (n, t) => { const r = el('div', 'gd-step', null); r.append(el('span', 'gd-n', N(n))); const x = el('span', 'gd-t', null); x.innerHTML = t; r.append(x); return r; };
+      g.append(
+        st(1, 'اضغط <b>تنزيل نغمة الأذان</b> بالأسفل، فتُحفظ في تطبيق <b>الملفات</b> (التنزيلات)'),
+        st(2, 'افتح <b>GarageBand</b> (مجاني من Apple) ← مشروع جديد ← <b>مسجل الصوت</b> ← زر عرض المسارات ← أيقونة <b>الحلقة</b> ← <b>الملفات</b>، واسحب الملف إلى المسار'),
+        st(3, 'ارجع إلى <b>أغانيّ</b>، اضغط مطولاً على المشروع ← <b>مشاركة</b> ← <b>نغمة رنين</b> ← <b>تصدير</b>'),
+        st(4, '<b>الإعدادات</b> ← <b>الأصوات والحساسية</b> ← <b>تنبيهات التقويم</b> ← اختر نغمة الأذان'));
+      nodes.push(g, el('button', 'pt-btn pri', 'تنزيل نغمة الأذان المختار (٣٠ ثانية)', () => exportRingtone(S.alarm.sound)));
+      nodes.push(el('p', 'pt-note', 'بعدها يؤذّن منبه الفجر في التقويم حتى والتطبيق مغلق. (النغمة تُستخدم لكل تنبيهات التقويم في الجهاز.)'));
+    }
+
     sec('نغمات');
     Object.keys(TONES).forEach(k => nodes.push(soundRow('tone:' + k, TONES[k].name, '')));
 
@@ -214,5 +230,32 @@
   // احفظ الأذان المختار للعمل بدون إنترنت عند فتح التطبيق
   (async () => { if (S.alarm.sound.startsWith('adhan:')) { await loadList(); const it = findAdhan(S.alarm.sound.slice(6)); it && cacheAdhan(it); } })();
 
-  window.AzkarSound = { play, stop, label, openPicker, startAlarm: () => play(S.alarm.sound, { loop: true }) };
+  /* تصدير أول ٣٠ ثانية من الأذان كملف WAV (أحادي، ٢٢٠٥٠Hz) لاستخدامه نغمة رنين */
+  async function exportRingtone(id) {
+    try {
+      const buf = await bufferFor(id), SEC = 29.5, RATE = 22050;
+      const len = Math.floor(Math.min(buf.duration, SEC) * RATE);
+      const off = new OfflineAudioContext(1, len, RATE), src = off.createBufferSource(), g = off.createGain();
+      src.buffer = buf; src.connect(g).connect(off.destination);
+      const end = len / RATE; g.gain.setValueAtTime(1, Math.max(0, end - 1.5)); g.gain.linearRampToValueAtTime(0, end);
+      src.start(0);
+      const pcm = (await off.startRendering()).getChannelData(0);
+      const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+      const w = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+      out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, RATE, true);
+      out.setUint32(28, RATE * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, pcm.length * 2, true);
+      for (let i = 0; i < pcm.length; i++) { const v = Math.max(-1, Math.min(1, pcm[i])); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+      const blob = new Blob([out], { type: 'audio/wav' }), name = 'adhan-ringtone.wav';
+      try {
+        const f = new File([blob], name, { type: 'audio/wav' });
+        if (navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|iPod/.test(navigator.userAgent)) { await navigator.share({ files: [f] }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60e3);
+    } catch (e) { showNetNotice('تعذّر تجهيز نغمة الأذان — تحقق من الاتصال', 'offline'); }
+  }
+
+  window.AzkarSound = { exportRingtone, play, stop, label, openPicker, startAlarm: () => play(S.alarm.sound, { loop: true }) };
 })();
