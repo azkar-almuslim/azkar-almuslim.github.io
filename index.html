@@ -271,6 +271,16 @@ h1{margin:0;font:700 25px 'Amiri',serif}
 .live-dot{width:8px;height:8px;border-radius:50%;background:#3ecf6e;box-shadow:0 0 0 0 rgba(62,207,110,.6);animation:livep 2s infinite}
 @keyframes livep{70%{box-shadow:0 0 0 7px rgba(62,207,110,0)}100%{box-shadow:0 0 0 0 rgba(62,207,110,0)}}
 .pg-dua{margin:10px 4px 4px;text-align:center;font:700 17px/1.9 'Amiri',serif;color:var(--acc)}
+.fb-in{width:100%;box-sizing:border-box;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.fb-in:focus{outline:none;border-color:var(--acc)}
+textarea.fb-in{min-height:110px;resize:vertical}
+.fb-trap{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.fb-seg button{padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.fb-seg button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.fb-note{font-size:12.5px;color:var(--mut);text-align:center;margin:8px 0 0}
+.fb-err{min-height:1em;margin:0 0 6px;font-size:13px;color:#e07a5f;text-align:center}
+.fb-ok{width:64px;height:64px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--glow);color:var(--acc)}
 #ptBar{display:flex;gap:7px;padding:4px 2px 2px}
 #ptNext,#prgBtn{display:flex;align-items:center;gap:7px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13.5px;color:var(--ink);transition:background .15s}
 #ptNext{flex:1;min-width:0;padding:0 10px;font-size:15px}
@@ -1135,5 +1145,6 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.proto
 <script src="js/progress.js"></script>
 <script src="js/share.js"></script>
 <script src="js/live.js"></script>
+<script src="js/feedback.js"></script>
 </body>
 </html>
