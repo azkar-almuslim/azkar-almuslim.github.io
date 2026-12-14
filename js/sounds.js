@@ -184,25 +184,44 @@
     nodes.push(el('button', 'pt-btn', '+ إضافة أذان من جهازك (MP3)', upload));
     nodes.push(el('p', 'pt-note', 'أضف أذان المؤذن الذي تحبه من ملفاتك. يُحفظ على جهازك فقط ويعمل بدون إنترنت.'));
 
-    /* الأذان كمنبه والتطبيق مغلق (iPhone): نغمة ٣٠ ثانية تُضبط لتنبيهات التقويم */
+    /* الأذان والتطبيق مغلق: يختلف حسب نظام الجهاز */
     if (!S.alarm.sound.startsWith('tone:')) {
-      sec('الأذان والتطبيق مغلق (iPhone)');
-      nodes.push(el('p', 'pt-note', 'منبه التقويم يشغّل نغمة «تنبيهات التقويم» في الجهاز. اجعلها أول ٣٠ ثانية من الأذان المختار:'));
-      const g = el('div', 'gd-box on', null);
+      const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       const st = (n, t) => { const r = el('div', 'gd-step', null); r.append(el('span', 'gd-n', N(n))); const x = el('span', 'gd-t', null); x.innerHTML = t; r.append(x); return r; };
-      g.append(
-        st(1, 'اضغط <b>تنزيل نغمة الأذان</b> بالأسفل، فتُحفظ في تطبيق <b>الملفات</b> (التنزيلات)'),
-        st(2, 'افتح <b>GarageBand</b> (مجاني من Apple) ← مشروع جديد ← <b>مسجل الصوت</b> ← زر عرض المسارات ← أيقونة <b>الحلقة</b> ← <b>الملفات</b>، واسحب الملف إلى المسار'),
-        st(3, 'ارجع إلى <b>أغانيّ</b>، اضغط مطولاً على المشروع ← <b>مشاركة</b> ← <b>نغمة رنين</b> ← <b>تصدير</b>'),
-        st(4, '<b>الإعدادات</b> ← <b>الأصوات والحساسية</b> ← <b>تنبيهات التقويم</b> ← اختر نغمة الأذان'));
-      nodes.push(g, el('button', 'pt-btn pri', 'تنزيل نغمة الأذان المختار (٣٠ ثانية)', () => exportRingtone(S.alarm.sound)));
-      nodes.push(el('p', 'pt-note', 'بعدها يؤذّن منبه الفجر في التقويم حتى والتطبيق مغلق. (النغمة تُستخدم لكل تنبيهات التقويم في الجهاز.)'));
+      if (!ios) {
+        sec('الأذان والتطبيق مغلق (Android)');
+        const g = el('div', 'gd-box on', null);
+        g.append(
+          st(1, 'اضغط <b>تنزيل الصوت كنغمة</b> بالأسفل، فيُحفظ في <b>التنزيلات</b>'),
+          st(2, 'نزّل مواعيد الفجر للتقويم من شاشة <b>مواقيت الصلاة</b> إن لم تفعل'),
+          st(3, 'في تطبيق <b>التقويم</b>: الإعدادات ← <b>الإشعارات</b> ← <b>الصوت</b> ← اختر الملف من التنزيلات'));
+        nodes.push(g, el('button', 'pt-btn pri', 'تنزيل الصوت المختار كنغمة', () => downloadTone(S.alarm.sound)));
+        nodes.push(el('p', 'pt-note', 'بعدها يؤذّن تنبيه الفجر حتى والتطبيق مغلق. ويمكنك أيضاً اختيار نفس الملف كنغمة منبه في تطبيق الساعة.'));
+      }
+      if (ios || !android) {
+        sec('الأذان والتطبيق مغلق (iPhone)');
+        nodes.push(el('p', 'pt-note', 'iPhone لا يسمح لأي موقع أو تطبيق ويب بتشغيل صوت والتطبيق مغلق. لذلك:'));
+        const g = el('div', 'gd-box on', null);
+        g.append(
+          st(1, '<b>والتطبيق مفتوح:</b> يؤذّن المنبه بالصوت الذي اخترته كاملاً — اترك التطبيق مفتوحاً والشاشة على الشاحن'),
+          st(2, '<b>والتطبيق مغلق:</b> يوقظك تنبيه <b>التقويم</b> بنغمة التنبيه العادية — نزّل مواعيد الفجر للتقويم من شاشة مواقيت الصلاة'));
+        nodes.push(g);
+        const d = el('details', 'snd-more', null);
+        d.append(el('summary', null, 'تريد التنبيه بصوت الأذان؟ (يحتاج تطبيق GarageBand)'));
+        const g2 = el('div', 'gd-box on', null);
+        g2.append(
+          st(1, 'اضغط <b>تنزيل نغمة (٣٠ ثانية)</b> بالأسفل، فتُحفظ في تطبيق <b>الملفات</b>'),
+          st(2, 'افتح <b>GarageBand</b> ← مشروع جديد ← <b>مسجل الصوت</b> ← عرض المسارات ← أيقونة <b>الحلقة</b> ← <b>الملفات</b>، واسحب الملف إلى المسار'),
+          st(3, 'ارجع إلى <b>أغانيّ</b>، اضغط مطولاً على المشروع ← <b>مشاركة</b> ← <b>نغمة رنين</b> ← <b>تصدير</b>'),
+          st(4, '<b>الإعدادات</b> ← <b>الأصوات والحساسية</b> ← <b>تنبيهات التقويم</b> ← اختر النغمة'));
+        d.append(g2, el('button', 'pt-btn', 'تنزيل نغمة (٣٠ ثانية)', () => exportRingtone(S.alarm.sound)));
+        nodes.push(d);
+      }
     }
 
     sec('نغمات');
     Object.keys(TONES).forEach(k => nodes.push(soundRow('tone:' + k, TONES[k].name, '')));
 
-    nodes.push(el('p', 'pt-note', 'صوت الأذان يعمل عندما يكون التطبيق مفتوحاً. منبه التقويم في iPhone يستخدم دائماً نغمة تنبيهات التقويم (الإعدادات ← الأصوات ← تنبيهات التقويم).'));
     sheet('صوت منبه الفجر', nodes);
   }
 
@@ -230,6 +249,19 @@
 
   // احفظ الأذان المختار للعمل بدون إنترنت عند فتح التطبيق
   (async () => { if (S.alarm.sound.startsWith('adhan:')) { await loadList(); const it = findAdhan(S.alarm.sound.slice(6)); it && cacheAdhan(it); } })();
+
+  /* تنزيل الصوت المختار كملف (للأندرويد): الملف الأصلي للأذانات المدمجة */
+  async function downloadTone(id) {
+    try {
+      if (!id.startsWith('adhan:')) return exportRingtone(id);
+      await loadList(); const it = findAdhan(id.slice(6)); if (!it) return;
+      const blob = await (await fetch('adhan/' + it.file)).blob();
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = it.name.replace(/[﴿﴾\\/:*?"<>|]/g, '').trim() + '.mp3';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60e3);
+    } catch (e) { showNetNotice('تعذّر تنزيل الصوت — تحقق من الاتصال', 'offline'); }
+  }
 
   /* تصدير أول ٣٠ ثانية من الأذان كملف WAV (أحادي، ٢٢٠٥٠Hz) لاستخدامه نغمة رنين */
   async function exportRingtone(id) {
