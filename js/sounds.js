@@ -170,6 +170,7 @@
       for (const it of g.items) {
         const saved = await isCached(it);
         nodes.push(soundRow('adhan:' + it.id, it.name, [it.credit, it.license, saved ? 'محفوظ بدون إنترنت' : ''].filter(Boolean).join(' · ')));
+        if (it.verse) nodes.push(el('p', 'snd-verse', it.verse));
       }
     }
 

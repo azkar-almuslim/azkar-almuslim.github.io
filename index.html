@@ -266,6 +266,10 @@ h1{margin:0;font:700 25px 'Amiri',serif}
 .net-status.offline{background:rgba(44,25,18,0.94);color:#FFD4B8;border:1px solid rgba(255,160,122,0.4)}
 .net-status.online{background:rgba(12,48,42,0.94);color:#A7ECE1;border:1px solid rgba(167,236,225,0.4)}
 /* ===== شريط المواقيت والتقدم ===== */
+#liveNow{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:var(--mut);padding:2px 0 0}
+#liveNow[hidden]{display:none}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#3ecf6e;box-shadow:0 0 0 0 rgba(62,207,110,.6);animation:livep 2s infinite}
+@keyframes livep{70%{box-shadow:0 0 0 7px rgba(62,207,110,0)}100%{box-shadow:0 0 0 0 rgba(62,207,110,0)}}
 #ptBar{display:flex;gap:7px;padding:4px 2px 2px}
 #ptNext,#prgBtn{display:flex;align-items:center;gap:7px;height:38px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13.5px;color:var(--ink);transition:background .15s}
 #ptNext{flex:1;min-width:0;padding:0 10px}
@@ -389,6 +393,7 @@ h1{margin:0;font:700 25px 'Amiri',serif}
 .snd-pick{margin-top:6px}
 .snd-pick b{font-size:13.5px;color:var(--acc);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snd-h{margin-top:10px}
+.snd-verse{margin:-2px 8px 8px;font:600 15px/1.9 'Amiri',serif;color:var(--ink);text-align:center}
 .snd-row{display:flex;align-items:center;gap:6px;border-radius:14px;margin-bottom:4px;border:1px solid transparent}
 .snd-row.on{background:var(--card);border-color:var(--acc)}
 .snd-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 8px;text-align:start}
@@ -1127,5 +1132,6 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.proto
 <script src="js/sounds.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/share.js"></script>
+<script src="js/live.js"></script>
 </body>
 </html>

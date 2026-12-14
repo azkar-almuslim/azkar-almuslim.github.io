@@ -1,5 +1,5 @@
 /* Service Worker for أذكار وسبحة المسلم (Azkar Al Muslim) */
-const CACHE_NAME = 'azkar-muslim-v7';
+const CACHE_NAME = 'azkar-muslim-v8';
 const FONT_CACHE = 'azkar-fonts-v1';
 
 const CORE_ASSETS = [
@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   './js/prayer.js',
   './js/progress.js',
   './js/share.js',
+  './js/live.js',
   './js/sounds.js',
   './adhan/list.json'
 ];

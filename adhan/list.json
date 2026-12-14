@@ -3,7 +3,39 @@
     {
       "id": "egypt",
       "name": "مؤذنون من مصر",
-      "items": []
+      "items": [
+        {
+          "id": "refaat",
+          "name": "الشيخ محمد رفعت",
+          "file": "refaat.mp3",
+          "credit": "رحمه الله (ت ١٩٥٠) — archive.org",
+          "license": "ملك عام",
+          "source": "https://archive.org/details/Refaat"
+        },
+        {
+          "id": "mustafa-ismail",
+          "name": "الشيخ مصطفى إسماعيل",
+          "file": "mustafa-ismail.mp3",
+          "credit": "رحمه الله (ت ١٩٧٨) — من التلفزيون المصري — archive.org",
+          "license": "تسجيل قديم",
+          "source": "https://archive.org/details/azan-mostafa-ismail-from-egyptian-tv"
+        }
+      ]
+    },
+    {
+      "id": "ayat",
+      "name": "آيات",
+      "items": [
+        {
+          "id": "ahzab23-minshawi",
+          "name": "﴿مِنَ الْمُؤْمِنِينَ رِجَالٌ﴾ — المنشاوي",
+          "file": "ahzab23-minshawi.mp3",
+          "credit": "الشيخ محمد صديق المنشاوي رحمه الله (ت ١٩٦٩)",
+          "license": "",
+          "source": "https://everyayah.com/data/Minshawy_Murattal_128kbps/033023.mp3",
+          "verse": "﴿مِّنَ الْمُؤْمِنِينَ رِجَالٌ صَدَقُوا مَا عَاهَدُوا اللَّهَ عَلَيْهِ ۖ فَمِنْهُم مَّن قَضَىٰ نَحْبَهُ وَمِنْهُم مَّن يَنتَظِرُ ۖ وَمَا بَدَّلُوا تَبْدِيلًا﴾ [الأحزاب: ٢٣]"
+        }
+      ]
     },
     {
       "id": "saudi",
