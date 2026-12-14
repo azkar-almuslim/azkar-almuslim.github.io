@@ -9,13 +9,29 @@
 <meta name="theme-color" content="#2F7771" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B2023" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="أذكار وسبحة">
 <meta name="application-name" content="أذكار وسبحة">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="alternate icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
+<!-- شاشات بدء التشغيل على iPhone -->
+<link rel="apple-touch-startup-image" href="icons/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -249,6 +265,109 @@ h1{margin:0;font:700 25px 'Amiri',serif}
 .net-status.show{transform:translateX(-50%) translateY(0);opacity:1}
 .net-status.offline{background:rgba(44,25,18,0.94);color:#FFD4B8;border:1px solid rgba(255,160,122,0.4)}
 .net-status.online{background:rgba(12,48,42,0.94);color:#A7ECE1;border:1px solid rgba(167,236,225,0.4)}
+/* ===== شريط المواقيت والتقدم ===== */
+#ptBar{display:flex;gap:7px;padding:4px 2px 2px}
+#ptNext,#prgBtn{display:flex;align-items:center;gap:7px;height:38px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13.5px;color:var(--ink);transition:background .15s}
+#ptNext{flex:1;min-width:0;padding:0 10px}
+#ptNext:active,#prgBtn:active{background:var(--bg2)}
+.pt-ic{display:grid;place-items:center;color:var(--acc);flex:none}
+.pt-ic svg{width:19px;height:19px}
+.pt-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-lbl b{font-weight:700}
+.pt-left{margin-inline-start:auto;flex:none;font-size:12.5px;font-weight:700;color:var(--acc);background:var(--glow);padding:2px 9px;border-radius:99px}
+#prgBtn{flex:none;padding:0 10px 0 8px;font-weight:700;font-size:12.5px;position:relative}
+#prgBtn svg{flex:none}
+#prgBtn.due::after,.tab.due::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.tab{position:relative}
+.tab.due::after{top:2px;inset-inline-end:3px}
+
+/* ===== شاشة المواقيت ===== */
+.pt-date{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 8px}
+.pt-date b{font:700 19px 'Amiri',serif;color:var(--gold)}
+.pt-date span{font-size:13px;color:var(--mut)}
+.pt-where{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;color:var(--mut);margin-bottom:8px}
+.pt-where svg{width:15px;height:15px}
+.pt-table{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px;margin-bottom:6px}
+.pt-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;font-size:16px}
+.pt-row.minor{color:var(--mut);font-size:14.5px}
+.pt-row.next{background:var(--acc);color:var(--bg);font-weight:700}
+.pt-name{display:inline-flex;align-items:center;gap:6px}
+.pt-bell{display:inline-grid;color:var(--gold)}
+.pt-row.next .pt-bell{color:inherit}
+.pt-bell svg{width:16px;height:16px}
+.pt-time{font-weight:700;font-variant-numeric:tabular-nums}
+.pt-h{font:700 17px 'Amiri',serif;color:var(--ink);margin:16px 4px 8px;padding-top:12px;border-top:1px dashed var(--line)}
+.pt-sub{font-size:13px;color:var(--mut);margin:10px 4px 6px}
+.pt-note{font-size:12.5px;line-height:1.7;color:var(--mut);margin:8px 4px}
+.pt-note.c{text-align:center}
+.pt-note.warn{color:var(--gold);font-weight:700}
+.pt-btn{display:block;width:100%;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:500;text-align:center;margin:6px 0;color:var(--ink)}
+.pt-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.pt-btn.on{border-color:var(--gold);color:var(--gold)}
+.pt-btn[disabled]{opacity:.6}
+.pt-two{display:flex;flex-wrap:wrap;gap:0 8px}
+.pt-two .pt-btn{flex:1 1 40%}
+.pt-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+.pt-toggle i{width:42px;height:24px;border-radius:99px;background:var(--track);position:relative;transition:background .2s;flex:none}
+.pt-toggle i::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .2s}
+.pt-toggle.on i{background:var(--acc)}
+.pt-toggle.on i::after{right:21px}
+.pt-loc{display:flex;flex-direction:column;gap:0}
+.pt-field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px;font-size:14px}
+.pt-field>span{flex:none;color:var(--mut)}
+.pt-sel{max-width:68%;min-width:0;font:500 14px 'Tajawal',sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.pt-loc .pt-sel{max-width:none;width:100%;margin:6px 0}
+.pt-adj{margin:10px 4px 0;font-size:14px}
+.pt-adj summary{cursor:pointer;color:var(--mut);padding:6px 0}
+.pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.pt-grid input{width:70px;font:500 15px 'Tajawal',sans-serif;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px}
+
+/* ===== منبه الفجر داخل التطبيق ===== */
+.alarm-ov{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:rgba(4,18,20,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:alIn .3s ease}
+@keyframes alIn{from{opacity:0}}
+.alarm-box{width:100%;max-width:360px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:26px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.alarm-ic{width:68px;height:68px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--glow);color:var(--gold);animation:alPulse 1.6s ease-in-out infinite}
+.alarm-ic svg{width:34px;height:34px}
+@keyframes alPulse{50%{transform:scale(1.1)}}
+.alarm-t{font:700 26px 'Amiri',serif}
+.alarm-s{font-size:15px;color:var(--mut);margin-top:4px}
+.alarm-q{font:400 19px 'Amiri',serif;color:var(--gold);margin:14px 0 8px}
+.alarm-btns{display:flex;flex-direction:column}
+
+/* ===== شاشة سجل الإنجاز ===== */
+.pg-today{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+.pg-card.live{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.pg-ring{position:relative;display:grid;place-items:center;margin-bottom:4px}
+.pg-ring b{position:absolute;font-size:14px}
+.pg-n{font:700 17px 'Amiri',serif}
+.pg-s{font-size:12px;color:var(--ink)}
+.pg-w{font-size:11px;color:var(--mut)}
+.pg-nav{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 8px}
+.pg-nav b{font:700 18px 'Amiri',serif}
+.pg-arr{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:22px;line-height:1;display:grid;place-items:center}
+.pg-arr[disabled]{opacity:.3}
+.pg-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pg-wd{text-align:center;font-size:10.5px;color:var(--mut);padding-bottom:2px}
+.pg-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border-radius:11px;background:var(--card);border:1px solid transparent;font-size:13px}
+.pg-day.today{border-color:var(--acc)}
+.pg-day.sel{background:var(--glow);border-color:var(--gold)}
+.pg-day.fut{opacity:.35}
+.pg-bars{display:flex;flex-direction:column;gap:2px;width:62%}
+.pg-bars i,.pg-legend i{display:block;height:4px;border-radius:99px;background:var(--line)}
+.l1{background:var(--acc)!important;opacity:.35}
+.l2{background:var(--acc)!important}
+.l3{background:var(--gold)!important}
+.pg-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:11.5px;color:var(--mut);margin:10px 0 4px}
+.pg-legend span{display:inline-flex;align-items:center;gap:5px}
+.pg-legend i{width:16px}
+.pg-hint{flex-basis:100%;justify-content:center}
+.pg-detail{min-height:44px;margin:6px 0;padding:10px 12px;border-radius:14px;background:var(--card);font-size:13px;line-height:1.8;color:var(--mut);text-align:center}
+.pg-detail b{display:block;color:var(--ink)}
+.pg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.pg-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.pg-stat b{font-size:15px}
+.pg-stat span{font-size:10.5px;color:var(--mut);text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -266,6 +385,11 @@ h1{margin:0;font:700 25px 'Amiri',serif}
       <button class="ic" id="thm" aria-label="تبديل المظهر"></button>
     </div>
   </header>
+
+  <div id="ptBar">
+    <button id="ptNext" aria-label="مواقيت الصلاة"></button>
+    <button id="prgBtn" aria-label="سجل الإنجاز"></button>
+  </div>
 
   <nav id="tabs" role="tablist" aria-label="أقسام الأذكار"></nav>
 
@@ -688,6 +812,7 @@ function render(){
     const on=document.querySelector('.tab[aria-selected=true]');
     on&&on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   }
+  window.afterRender&&window.afterRender();
 }
 
 function go(d){
@@ -700,7 +825,7 @@ let pullT;
 function tap(){
   const cat=D[S.cat],i=idx(),n=tg(S.cat,i),k=kk(),c=S.c[k]||0;
   if(!cat.free&&n>0&&c>=n){if(i<cat.items.length-1)go(1);return}
-  const v=c+1;S.c[k]=v;save();click();buzz(8);
+  const v=c+1;S.c[k]=v;save();click();buzz(8);window.onAzkarTap&&window.onAzkarTap();
   const tpEl=$('tap');tpEl.classList.add('pull');
   clearTimeout(pullT);pullT=setTimeout(()=>tpEl.classList.remove('pull'),180);
   if(n&&v%n===0){
@@ -965,5 +1090,9 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.proto
   });
 }
 </script>
+<script src="js/praytimes.js"></script>
+<script src="js/db.js"></script>
+<script src="js/prayer.js"></script>
+<script src="js/progress.js"></script>
 </body>
 </html>

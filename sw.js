@@ -1,17 +1,19 @@
 /* Service Worker for أذكار وسبحة المسلم (Azkar Al Muslim) */
-const CACHE_NAME = 'azkar-muslim-v1';
+const CACHE_NAME = 'azkar-muslim-v2';
 const FONT_CACHE = 'azkar-fonts-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './Azkar%20Al%20Muslim.html',
-  './code_artifact%20Rev.01.html',
   './manifest.webmanifest',
-  './manifest.json',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './js/praytimes.js',
+  './js/db.js',
+  './js/prayer.js',
+  './js/progress.js'
 ];
 
 // Install: Cache all core application assets immediately
@@ -99,12 +101,7 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => {
             // Offline fallback to index.html or cached page
-            return (
-              cached ||
-              caches.match('./index.html') ||
-              caches.match('./Azkar%20Al%20Muslim.html') ||
-              caches.match('./')
-            );
+            return cached || caches.match('./index.html').then((r) => r || caches.match('./'));
           });
 
         // If we have a cached version, return it immediately for instant offline load!
@@ -142,6 +139,17 @@ self.addEventListener('fetch', (event) => {
           // Fallback if offline
           return caches.match(req);
         });
+    })
+  );
+});
+
+// الضغط على إشعار منبه الفجر يفتح التطبيق أو ينقل إليه
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) if ('focus' in c) return c.focus();
+      return self.clients.openWindow('./index.html');
     })
   );
 });
