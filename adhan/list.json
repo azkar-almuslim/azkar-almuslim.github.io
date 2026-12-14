@@ -1,8 +1,20 @@
 {
   "groups": [
-    { "id": "egypt", "name": "مؤذنون من مصر", "items": [] },
-    { "id": "saudi", "name": "مؤذنون من السعودية", "items": [] },
-    { "id": "arab", "name": "مؤذنون من العالم العربي", "items": [] },
+    {
+      "id": "egypt",
+      "name": "مؤذنون من مصر",
+      "items": []
+    },
+    {
+      "id": "saudi",
+      "name": "مؤذنون من السعودية",
+      "items": []
+    },
+    {
+      "id": "arab",
+      "name": "مؤذنون من العالم العربي",
+      "items": []
+    },
     {
       "id": "open",
       "name": "تسجيلات مفتوحة الترخيص",
@@ -22,22 +34,6 @@
           "credit": "Atcovi — Wikimedia Commons",
           "license": "CC0",
           "source": "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3"
-        },
-        {
-          "id": "beautiful-adhan",
-          "name": "أذان هادئ",
-          "file": "beautiful-adhan.mp3",
-          "credit": "Adam-synagda — Wikimedia Commons",
-          "license": "CC0",
-          "source": "https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg"
-        },
-        {
-          "id": "makkah-1885",
-          "name": "أقدم تسجيل للأذان — مكة ١٨٨٥",
-          "file": "makkah-1885.mp3",
-          "credit": "Christiaan Snouck Hurgronje — Wikimedia Commons",
-          "license": "ملكية عامة",
-          "source": "https://commons.wikimedia.org/wiki/File:Oldest_recording_of_the_Quran_1885.oga"
         }
       ]
     }
