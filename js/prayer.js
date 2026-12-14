@@ -16,6 +16,13 @@
     return h ? `${N(h)}:${pad(r).replace(/\d/g, x => N(+x))}` : `${N(r)} د`;
   };
 
+  // عداد بالساعات والدقائق والثواني: ٤:٣٢:٠٨
+  const fmtClock = ms => {
+    const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+    const two = v => pad(v).replace(/\d/g, d => N(+d));
+    return (h ? N(h) + ':' + two(m) : N(m)) + ':' + two(x);
+  };
+
   /* ---------- الإعدادات الافتراضية: أم القرى ---------- */
   S.pt = Object.assign({ method: 'makkah', asr: 1, off: {} }, S.pt || {});
   if (!PTZ.METHODS[S.pt.method]) S.pt.method = 'makkah';
@@ -80,7 +87,8 @@
     const ico = el('span', 'pt-ic', null); ico.innerHTML = ic(np.k === 'fajr' && S.alarm.on ? P_BELL : P_CLOCK);
     const lbl = el('span', 'pt-lbl', null);
     lbl.append(el('b', '', PTZ.NAMES[np.k]), document.createTextNode(' ' + fmtT(np.at)));
-    b.append(ico, lbl, el('span', 'pt-left', 'بعد ' + fmtDur(np.at - now)));
+    const left = el('span', 'pt-left', 'بعد ' + fmtClock(np.at - now)); left.dataset.at = +np.at;
+    b.append(ico, lbl, left);
   }
 
   /* ---------- شاشة المواقيت والإعدادات ---------- */
@@ -322,6 +330,13 @@
     try { if (wakeLock.released) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   });
   setInterval(() => { updateBar(); alarmTick(); }, 15000);
+  // تحديث العداد كل ثانية
+  setInterval(() => {
+    if (document.hidden) return;
+    const l = document.querySelector('#ptNext .pt-left'); if (!l || !l.dataset.at) return;
+    const ms = +l.dataset.at - Date.now();
+    if (ms <= 0) updateBar(); else l.textContent = 'بعد ' + fmtClock(ms);
+  }, 1000);
   updateBar(); alarmTick(); icsReminder();
   save();
 

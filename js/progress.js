@@ -134,7 +134,7 @@
           const p = r[kind];
           detail.append(el('div', '', `${KINDS[kind].name}: ${LV[lvl(p)]}` + (p ? ` (${N(Math.round(p.pct * 100))}٪${p.at ? ' — ' + fmtT(new Date(p.at)) : ''})` : '')));
         });
-        if (r.taps) detail.append(el('div', '', `التسبيحات: ${N(r.taps)}`));
+        if (r.taps) detail.append(el('div', '', `الأذكار: ${N(r.taps)}`));
       });
       c.append(el('span', 'pg-dn', N(d)));
       const bars = el('span', 'pg-bars', null);
@@ -156,9 +156,9 @@
     rows.forEach(r => { if (r.morning && r.morning.at) mDone++; if (r.evening && r.evening.at) eDone++; taps += r.taps || 0; });
     const streak = await calcStreak(now);
     const sg = el('div', 'pg-stats', null);
-    [[`${N(mDone)} / ${N(lastDay)}`, 'أيام الصباح'], [`${N(eDone)} / ${N(lastDay)}`, 'أيام المساء'], [N(streak), 'أيام متتالية'], [N(taps), 'تسبيحات الشهر']]
+    [[`${N(mDone)} / ${N(lastDay)}`, 'أيام الصباح'], [`${N(eDone)} / ${N(lastDay)}`, 'أيام المساء'], [N(streak), 'أيام متتالية'], [N(taps), 'ذكر لله هذا الشهر']]
       .forEach(([v, t]) => { const s = el('div', 'pg-stat', null); s.append(el('b', '', v), el('span', '', t)); sg.append(s); });
-    nodes.push(sg);
+    nodes.push(sg, el('p', 'pg-dua', '﴿رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ﴾ [البقرة: ١٢٧]'));
 
     // نسخ احتياطي
     const io = el('div', 'pt-two', null);
