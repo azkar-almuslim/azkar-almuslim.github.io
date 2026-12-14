@@ -317,6 +317,11 @@ h1{margin:0;font:700 25px 'Amiri',serif}
 .pt-field>span{flex:none;color:var(--mut)}
 .pt-sel{max-width:68%;min-width:0;font:500 14px 'Tajawal',sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .pt-loc .pt-sel{max-width:none;width:100%;margin:6px 0}
+/* خلفية صلبة لعناصر القائمة المنسدلة حتى تظهر النصوص بوضوح في الوضع الداكن */
+.pt-sel option,.pt-sel optgroup{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] .pt-sel{color-scheme:dark}
+:root[data-theme="light"] .pt-sel{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pt-sel{color-scheme:dark}}
 .pt-adj{margin:10px 4px 0;font-size:14px}
 .pt-adj summary{cursor:pointer;color:var(--mut);padding:6px 0}
 .pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -368,6 +373,18 @@ h1{margin:0;font:700 25px 'Amiri',serif}
 .pg-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .pg-stat b{font-size:15px}
 .pg-stat span{font-size:10.5px;color:var(--mut);text-align:center}
+/* ===== المشاركة وشرح التثبيت ===== */
+.gd-link{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin:8px 0}
+.gd-box.on{border-color:var(--acc)}
+.gd-os{display:block;font:700 16px 'Amiri',serif;margin-bottom:4px}
+.gd-step{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:14px;line-height:1.7}
+.gd-step+.gd-step{border-top:1px dashed var(--line)}
+.gd-n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--bg);font-size:12.5px;font-weight:700;margin-top:2px}
+.gd-t{flex:1}
+.gd-ic{display:inline-grid;vertical-align:middle;margin-inline-start:6px;padding:3px;border-radius:8px;background:var(--glow);color:#0A84FF}
+.gd-ic svg{width:18px;height:18px}
+.pt-note.warn{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -379,6 +396,7 @@ h1{margin:0;font:700 25px 'Amiri',serif}
   <header>
     <h1>أذكار وسبحة</h1>
     <div class="header-actions">
+      <button class="ic" id="shrBtn" aria-label="مشاركة الموقع وإضافته للشاشة الرئيسية"></button>
       <button class="ic" id="pwaBtn" aria-label="تثبيت التطبيق" style="display:none"></button>
       <button class="ic" id="sty" aria-label="شكل السبحة"></button>
       <button class="ic" id="snd" aria-label="الصوت"></button>
@@ -1094,5 +1112,6 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.proto
 <script src="js/db.js"></script>
 <script src="js/prayer.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/share.js"></script>
 </body>
 </html>

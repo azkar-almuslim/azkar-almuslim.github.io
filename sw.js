@@ -1,5 +1,5 @@
 /* Service Worker for أذكار وسبحة المسلم (Azkar Al Muslim) */
-const CACHE_NAME = 'azkar-muslim-v2';
+const CACHE_NAME = 'azkar-muslim-v3';
 const FONT_CACHE = 'azkar-fonts-v1';
 
 const CORE_ASSETS = [
@@ -13,7 +13,8 @@ const CORE_ASSETS = [
   './js/praytimes.js',
   './js/db.js',
   './js/prayer.js',
-  './js/progress.js'
+  './js/progress.js',
+  './js/share.js'
 ];
 
 // Install: Cache all core application assets immediately
