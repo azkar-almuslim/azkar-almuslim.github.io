@@ -36,6 +36,18 @@
   function openShare() {
     const nodes = [];
     nodes.push(el('button', 'pt-btn pri', 'مشاركة الموقع مع من تحب', share));
+    // أزرار مشاركة مباشرة
+    const e = encodeURIComponent, row = el('div', 'gd-shr', null);
+    [['واتساب', 'https://wa.me/?text=' + e(TITLE + ' — ' + TEXT + '\n' + URL_)],
+     ['تيليجرام', 'https://t.me/share/url?url=' + e(URL_) + '&text=' + e(TITLE + ' — ' + TEXT)],
+     ['فيسبوك', 'https://www.facebook.com/sharer/sharer.php?u=' + e(URL_)]].forEach(([n, h]) => {
+      const a = el('a', 'pt-btn', n); a.href = h; a.target = '_blank'; a.rel = 'noopener'; row.append(a);
+    });
+    const cpy = el('button', 'pt-btn', 'نسخ الرابط', async () => {
+      try { await navigator.clipboard.writeText(URL_); cpy.textContent = 'تم النسخ ✓'; setTimeout(() => cpy.textContent = 'نسخ الرابط', 2000); }
+      catch (err) { prompt('انسخ الرابط:', URL_); }
+    });
+    row.append(cpy); nodes.push(row);
     const cp = el('button', 'pt-btn gd-link', URL_, async () => {
       try { await navigator.clipboard.writeText(URL_); showNetNotice('تم نسخ الرابط', 'online'); } catch (e) {}
     });

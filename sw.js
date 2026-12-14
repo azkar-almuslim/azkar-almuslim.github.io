@@ -1,5 +1,5 @@
 /* Service Worker for أذكار وسبحة المسلم (Azkar Al Muslim) */
-const CACHE_NAME = 'azkar-muslim-v6';
+const CACHE_NAME = 'azkar-muslim-v7';
 const FONT_CACHE = 'azkar-fonts-v1';
 
 const CORE_ASSETS = [
