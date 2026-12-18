@@ -49,7 +49,7 @@
   b.className = 'ic'; b.id = 'setBtn'; b.setAttribute('aria-label', 'الإعدادات'); b.title = 'الإعدادات';
   b.innerHTML = ic(P_GEAR); b.onclick = openSettings;
   document.querySelector('.header-actions').append(b);
-  ['sty', 'snd', 'thm'].forEach(id => { $(id).style.display = 'none'; });
+  ['sty', 'snd'].forEach(id => { $(id).style.display = 'none'; });
 
   window.AzkarSettings = { open: openSettings };
 })();
