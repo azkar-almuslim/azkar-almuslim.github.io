@@ -709,6 +709,8 @@ const D={
 
 // السبحة الرقمية الذكية هي الافتراضية (style: 'digital') والصوت الافتراضي قطرة ماء
 let S={cat:'tasbeeh',i:{},c:{},t:{},snd:'water',style:'digital',theme:null};
+/* نقل بيانات المستخدم مرة واحدة عند القدوم من العنوان القديم (mobanafifa-star.github.io) */
+(()=>{const h=location.hash;if(!h.startsWith('#migrate='))return;try{const m=JSON.parse(decodeURIComponent(h.slice(9)));if(m.s&&!localStorage.getItem('adhkar.v4')){const o=JSON.parse(m.s);if(o.push)Object.assign(o.push,{on:false,sig:'',at:0,asked:0});localStorage.setItem('adhkar.v4',JSON.stringify(o))}if(Array.isArray(m.d)&&m.d.length)addEventListener('load',()=>window.AzkarDB&&AzkarDB.importAll(m.d).catch(()=>{}))}catch(e){}history.replaceState(null,'',location.pathname+location.search)})();
 try{Object.assign(S,JSON.parse(localStorage.getItem('adhkar.v4')||'{}'))}catch(e){}
 S.i=S.i||{};S.c=S.c||{};S.t=S.t||{};
 if(!['classic','digital','wood'].includes(S.style))S.style='digital';
