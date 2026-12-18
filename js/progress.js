@@ -1,6 +1,7 @@
 /* تتبع التقدم اليومي والشهري لأذكار الصباح والمساء
  * وقت أذكار الصباح: من الفجر إلى الظهر — وقت أذكار المساء: من العصر إلى العشاء
  * عدّادات الصباح تبدأ من جديد عند كل فجر، وعدّادات المساء عند كل عصر،
+ * وعدّادات أذكار بعد الصلاة تبدأ من جديد عند دخول وقت كل صلاة من الصلوات الخمس،
  * ونتيجة كل يوم تُحفظ في IndexedDB على جهاز المستخدم. */
 (function () {
   'use strict';
@@ -15,6 +16,14 @@
   const cycleKey = (kind, now) => now >= timesOr(now)[KINDS[kind].start] ? dkey(now) : dkey(addDays(now, -1));
   const windowOf = (kind, key) => { const t = timesOr(parseKey(key)); return [t[KINDS[kind].start], t[KINDS[kind].end]]; };
   const inWindow = (kind, now) => { const [a, b] = windowOf(kind, cycleKey(kind, now)); return now >= a && now < b; };
+
+  // دورة أذكار بعد الصلاة = آخر صلاة دخل وقتها (قبل فجر اليوم نعتبرها عشاء الأمس)
+  const SALAWAT = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const salahKey = now => {
+    const t = timesOr(now);
+    for (let j = SALAWAT.length - 1; j >= 0; j--) if (now >= t[SALAWAT[j]]) return dkey(now) + ':' + SALAWAT[j];
+    return dkey(addDays(now, -1)) + ':isha';
+  };
 
   function stats(kind) {
     const L = D[kind].items; let sum = 0, tot = 0, done = 0;
@@ -32,6 +41,12 @@
       Object.keys(S.c).forEach(x => { if (x.startsWith(kind + ':')) delete S.c[x]; });
       S.i[kind] = 0; S.sess[kind] = k; changed = true;
     });
+    // تصفير أذكار بعد الصلاة تلقائياً عند دخول وقت كل صلاة
+    const sk = salahKey(now);
+    if (S.sess.salah !== sk) {
+      Object.keys(S.c).forEach(x => { if (x.startsWith('salah:')) delete S.c[x]; });
+      S.i.salah = 0; S.sess.salah = sk; changed = true;
+    }
     if (changed) save();
     return changed;
   }
