@@ -316,6 +316,13 @@ textarea.fb-in{min-height:110px;resize:vertical}
 .pt-note{font-size:12.5px;line-height:1.7;color:var(--mut);margin:8px 4px}
 .pt-note.c{text-align:center}
 .pt-note.warn{color:var(--gold);font-weight:700}
+.push-offer{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(92vw,440px);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pushIn .35s ease}
+.push-offer .push-ic{color:var(--gold);flex:none;display:grid}
+.push-offer .push-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mut);line-height:1.5}
+.push-offer .push-tx b{font-size:14px;color:var(--ink)}
+.push-offer .pt-btn{width:auto;margin:0;padding:9px 16px;flex:none}
+.push-offer .push-x{flex:none;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:var(--mut);background:none;border:0}
+@keyframes pushIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
 .pt-btn{display:block;width:100%;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:500;text-align:center;margin:6px 0;color:var(--ink)}
 .pt-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
 .pt-btn.on{border-color:var(--gold);color:var(--gold)}
@@ -1146,5 +1153,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.proto
 <script src="js/share.js"></script>
 <script src="js/live.js"></script>
 <script src="js/feedback.js"></script>
+<script src="js/push.js"></script>
+<script src="js/settings.js"></script>
 </body>
 </html>
