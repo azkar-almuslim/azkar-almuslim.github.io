@@ -1,5 +1,5 @@
 /* Service Worker for أذكار وسبحة المسلم (Azkar Al Muslim) */
-const CACHE_NAME = 'azkar-muslim-v12';
+const CACHE_NAME = 'azkar-muslim-v13';
 const FONT_CACHE = 'azkar-fonts-v1';
 
 const CORE_ASSETS = [
@@ -18,6 +18,8 @@ const CORE_ASSETS = [
   './js/live.js',
   './js/feedback.js',
   './js/sounds.js',
+  './js/push.js',
+  './js/settings.js',
   './adhan/list.json'
 ];
 
@@ -161,13 +163,25 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// الضغط على إشعار منبه الفجر يفتح التطبيق أو ينقل إليه
+// إشعارات مواقيت الصلاة وفضل الذكر القادمة من السيرفر (تصل والتطبيق مغلق)
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { title: 'أذكار وسبحة', body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'أذكار وسبحة', {
+    body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.tag || 'azkar',
+    lang: 'ar', dir: 'rtl', data: { url: d.url || './' }
+  }));
+});
+
+// الضغط على الإشعار: يفتح التطبيق على الشاشة المناسبة (أذكار الصباح/المساء/بعد الصلاة/المواقيت)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './index.html', self.registration.scope).href;
+  const hash = new URL(url).hash;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) if ('focus' in c) return c.focus();
-      return self.clients.openWindow('./index.html');
+      for (const c of list) if ('focus' in c) { if (hash) c.postMessage({ type: 'open', hash }); return c.focus(); }
+      return self.clients.openWindow(url);
     })
   );
 });
