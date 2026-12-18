@@ -155,6 +155,9 @@
       if (np && dkey(np.at) !== dkey(now)) nodes.push(el('p', 'pt-note c', `الفجر غداً ${fmtT(np.at)} — بعد ${fmtDur(np.at - now)}`));
     }
 
+    /* --- الإشعارات (تصل والتطبيق مغلق) --- */
+    if (window.AzkarPush) nodes.push(...AzkarPush.nodes(openPrayer));
+
     /* --- منبه الفجر --- */
     nodes.push(el('div', 'pt-h', 'منبه الفجر (قبل الأذان بـ ١٠ دقائق)'));
     const tg1 = el('button', 'pt-toggle' + (S.alarm.on ? ' on' : ''), null, () => { S.alarm.on = !S.alarm.on; save(); updateBar(); openPrayer(); });
@@ -307,7 +310,7 @@
     openPrayer();
   }
 
-  function refreshAll() { cache.clear(); updateBar(); window.AzkarProgress && AzkarProgress.tick(true); }
+  function refreshAll() { cache.clear(); updateBar(); window.AzkarProgress && AzkarProgress.tick(true); window.AzkarPush && AzkarPush.sync(); }
 
   /* تذكير بتجديد منبه التقويم قبل انتهائه */
   function icsReminder() {
