@@ -14,7 +14,7 @@
   const fadlWhen = n => ORD.filter(x => FADL_AT.slice(0, n).includes(x)).join('، ');
 
   const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || ((navigator.platform === 'MacIntel' || /Macintosh/.test(navigator.userAgent)) && navigator.maxTouchPoints > 1);
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const needsHome = () => isIOS && !standalone();
   const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
@@ -44,12 +44,19 @@
     } catch (e) {}
   }
 
+  /** شرح حل الإذن المرفوض: على iPhone من الإعدادات، وعلى غيره من إعدادات الموقع في المتصفح */
+  const deniedHelp = () => isIOS
+    ? (standalone()
+      ? 'الإشعارات مقفولة للتطبيق ده. افتح «الإعدادات» في الآيفون ← «الإشعارات» ← «أذكار وسبحة المسلم» ← فعّل «السماح بالإشعارات»، وبعدين ارجع واضغط تفعيل.'
+      : 'على iPhone الإشعارات بتشتغل بس من التطبيق المضاف للشاشة الرئيسية، مش من Safari. اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته، وفعّل الإشعارات من هناك.')
+    : 'الإشعارات مرفوضة لهذا الموقع. افتح إعدادات الموقع في المتصفح (رمز القفل جنب العنوان) ← الإشعارات ← سماح، وبعدين اضغط تفعيل.';
+
   async function enable() {
     if (!S.loc) { showNetNotice('حدّد مدينتك أولاً من شاشة المواقيت', 'offline'); return false; }
     if (needsHome()) { showNetNotice('على iPhone: أضف التطبيق للشاشة الرئيسية أولاً ثم افتحه منها', 'offline', 5000); return false; }
     try {
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { showNetNotice('لم يتم السماح بالإشعارات — يمكنك تفعيلها من إعدادات المتصفح', 'offline', 4500); return false; }
+      if (perm !== 'granted') { showNetNotice(isIOS && !standalone() ? 'على iPhone: أضف التطبيق للشاشة الرئيسية وافتحه منها' : 'لم يتم السماح بالإشعارات — شوف الشرح تحت زر التفعيل', 'offline', 5000); return false; }
       const sub = await getSub(true), p = payload(sub);
       await post(p);
       S.push.on = true; S.push.sig = JSON.stringify(p); S.push.at = Date.now(); save();
@@ -71,8 +78,17 @@
   function nodes(reopen) {
     const out = [el('div', 'pt-h', 'الإشعارات (تصل والتطبيق مغلق)')];
     if (!supported()) { out.push(el('p', 'pt-note', 'هذا المتصفح لا يدعم الإشعارات. جرّب Chrome على أندرويد، أو أضف التطبيق للشاشة الرئيسية على iPhone.')); return out; }
-    if (needsHome()) { out.push(el('p', 'pt-note warn', 'على iPhone تعمل الإشعارات فقط بعد إضافة التطبيق للشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية) ثم فتحه منها. يتطلب iOS 16.4 أو أحدث.')); return out; }
+    if (needsHome()) {
+      out.push(el('p', 'pt-note warn', 'على iPhone تعمل الإشعارات فقط بعد إضافة التطبيق للشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية) ثم فتحه من أيقونته. لو فاتح الموقع من داخل تطبيق تاني (واتساب، تليجرام…) افتحه في Safari الأول. يتطلب iOS 16.4 أو أحدث.'));
+      if (window.AzkarShare) out.push(el('button', 'pt-btn pri', 'اعرض خطوات الإضافة للشاشة الرئيسية', () => AzkarShare.openShare()));
+      return out;
+    }
     const on = S.push.on && Notification.permission === 'granted';
+    if (!on && Notification.permission === 'denied') {
+      out.push(el('p', 'pt-note warn', deniedHelp()));
+      out.push(el('button', 'pt-btn', 'خلّصت — جرّب تاني', async () => { if (await enable()) reopen(); else reopen(); }));
+      return out;
+    }
     if (!on) {
       out.push(el('button', 'pt-btn pri', 'تفعيل إشعارات الصلاة والأذكار', async () => { if (await enable()) reopen(); }));
       out.push(el('p', 'pt-note', 'ضغطة واحدة وبدون تسجيل: تنبيه قبل الأذان بـ ٥ دقائق وعند الأذان، وتذكير بفضل الذكر بآية أو حديث ٥ مرات يومياً (يمكنك تغيير العدد بعد التفعيل).'));
