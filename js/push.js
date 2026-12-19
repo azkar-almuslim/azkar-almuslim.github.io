@@ -118,6 +118,9 @@
   function openHash(h) {
     const k = (h || '').replace('#', '');
     if (k === 'prayer') { window.AzkarPT && AzkarPT.openPrayer(); return; }
+    if (k === 'progress') { window.AzkarProgress && AzkarProgress.openProgress(0); return; }
+    if (k === 'share') { window.AzkarShare && AzkarShare.openShare(); return; }
+    if (k === 'feedback') { window.AzkarFeedback && AzkarFeedback.open(); return; }
     if (D[k]) { S.cat = k; save(); render(); }
   }
   window.addEventListener('hashchange', () => openHash(location.hash));
