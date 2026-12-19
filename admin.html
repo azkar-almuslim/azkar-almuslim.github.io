@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>إدارة الإشعارات</title>
+<style>
+  :root{--bg:#0B2023;--card:rgba(255,255,255,.06);--line:rgba(227,238,234,.14);--ink:#E3EEEA;--mut:#8DB0AA;--acc:#7CC3B8;--gold:#DDBF84;--bad:#E9967A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Tajawal,system-ui,Tahoma,sans-serif;padding:18px 14px 40px}
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+  input,textarea,select{width:100%;background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  textarea{min-height:96px;resize:vertical}
+  .cnt{font-size:12px;color:var(--mut);text-align:left}
+  .row{display:flex;gap:8px;margin-top:12px}
+  button{flex:1;border:0;border-radius:12px;padding:12px;font:700 15px Tajawal,system-ui,sans-serif;cursor:pointer}
+  .pri{background:var(--acc);color:#0B2023}
+  .sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{margin-top:10px;font-size:14px;min-height:1.4em}
+  .ok{color:var(--acc)} .err{color:var(--bad)}
+  .stat{display:flex;justify-content:space-between;align-items:center}
+  .stat b{font-size:22px;color:var(--gold)}
+  .pv{display:flex;gap:10px;align-items:flex-start;background:#F4F6F5;color:#1b1b1b;border-radius:14px;padding:10px 12px}
+  .pv img{width:36px;height:36px;border-radius:8px}
+  .pv .t{font-weight:700;font-size:14px}
+  .pv .b{font-size:13px;white-space:pre-line;color:#333}
+  .chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px}
+  .chk input{width:auto}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>إدارة الإشعارات</h1>
+  <p class="sub">إرسال إشعار يدوي لكل المشتركين. الإشعارات المجدولة (المواقيت وفضل الذكر) شغالة لوحدها ومش بتتأثر.</p>
+
+  <div class="card" id="login">
+    <label for="pass">باسورد الإدارة</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <label class="chk"><input id="remember" type="checkbox"> تذكّرني على الجهاز ده</label>
+    <div class="row"><button class="pri" id="enter">دخول</button></div>
+    <div class="msg" id="lmsg"></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card stat"><span>عدد الأجهزة المشتركة</span><b id="subs">—</b></div>
+
+    <div class="card">
+      <label for="title">العنوان</label>
+      <input id="title" maxlength="80" placeholder="مثال: لا تنسَ أذكار المساء">
+      <div class="cnt" id="tc">٠/٨٠</div>
+      <label for="body">نص الإشعار</label>
+      <textarea id="body" maxlength="400" placeholder="اكتب الرسالة…"></textarea>
+      <div class="cnt" id="bc">٠/٤٠٠</div>
+      <label for="url">لما المستخدم يدوس على الإشعار يفتح</label>
+      <select id="url">
+        <option value="./">الصفحة الرئيسية</option>
+        <option value="./#morning">أذكار الصباح</option>
+        <option value="./#evening">أذكار المساء</option>
+        <option value="./#salah">أذكار بعد الصلاة</option>
+        <option value="./#tasbeeh">السبحة</option>
+        <option value="./#prayer">مواقيت الصلاة</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <label style="margin-top:0">معاينة</label>
+      <div class="pv"><img src="icon-192.png" alt=""><div><div class="t" id="pt">العنوان</div><div class="b" id="pb">نص الإشعار</div></div></div>
+    </div>
+
+    <div class="row">
+      <button class="sec" id="me">جرّب على جهازي</button>
+      <button class="pri" id="all">إرسال للجميع</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="row"><button class="sec" id="out" style="flex:0 0 auto;padding:8px 14px;font-size:13px">خروج</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const FN = 'https://txeqopgwittjpjwahwjz.supabase.co/functions/v1/push-admin';
+  const $ = id => document.getElementById(id);
+  const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const KEY = 'azkar.admin';
+  let pass = localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || '';
+
+  const ERR = {
+    'wrong password': j => 'باسورد غلط' + (j.left != null ? ` — باقي ${AR(j.left)} محاولات` : ''),
+    'locked': j => `اتقفل مؤقتاً بسبب محاولات غلط. استنى ${AR(j.wait_min)} دقيقة`,
+    'too soon': j => `لازم تستنى ${AR(j.wait_min)} دقيقة بين كل إرسال والتاني`,
+    'not configured': () => 'باسورد الإدارة لسه ما اتحطش في Supabase (ADMIN_PASS)',
+    'empty': () => 'اكتب العنوان والنص',
+    'device not subscribed': () => 'الجهاز ده مش مشترك في الإشعارات. فعّلها من التطبيق الأول',
+  };
+
+  async function call(body) {
+    let r, j;
+    try {
+      r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass }, body: JSON.stringify(body) });
+      j = await r.json().catch(() => ({}));
+    } catch (e) { throw new Error('مفيش اتصال بالإنترنت'); }
+    if (!r.ok) throw Object.assign(new Error((ERR[j.error] || (() => 'حصل خطأ: ' + (j.error || r.status)))(j)), { code: j.error });
+    return j;
+  }
+  const say = (el, t, ok) => { el.textContent = t; el.className = 'msg ' + (ok ? 'ok' : 'err'); };
+
+  async function enter() {
+    try {
+      const j = await call({ action: 'count' });
+      $('subs').textContent = AR(j.subs);
+      $('login').classList.add('hide'); $('panel').classList.remove('hide');
+      return true;
+    } catch (e) {
+      say($('lmsg'), e.message, false);
+      if (e.code === 'wrong password') { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); }
+      return false;
+    }
+  }
+
+  $('enter').onclick = async () => {
+    pass = $('pass').value.trim();
+    if (!pass) return;
+    $('enter').disabled = true;
+    if (await enter()) ($('remember').checked ? localStorage : sessionStorage).setItem(KEY, pass);
+    $('enter').disabled = false;
+  };
+  $('pass').onkeydown = e => { if (e.key === 'Enter') $('enter').click(); };
+  $('out').onclick = () => { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); location.reload(); };
+
+  const upd = () => {
+    $('pt').textContent = $('title').value.trim() || 'العنوان';
+    $('pb').textContent = $('body').value.trim() || 'نص الإشعار';
+    $('tc').textContent = AR($('title').value.length) + '/٨٠';
+    $('bc').textContent = AR($('body').value.length) + '/٤٠٠';
+  };
+  $('title').oninput = $('body').oninput = upd;
+
+  const data = () => ({ action: 'send', title: $('title').value.trim(), body: $('body').value.trim(), url: $('url').value });
+
+  $('me').onclick = async () => {
+    const d = data();
+    if (!d.title || !d.body) return say($('msg'), 'اكتب العنوان والنص', false);
+    let ep = '';
+    try {
+      const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration('./');
+      const sub = reg && await reg.pushManager.getSubscription();
+      ep = sub ? sub.endpoint : '';
+    } catch (e) {}
+    if (!ep) return say($('msg'), 'الجهاز ده مش مشترك في الإشعارات. افتح التطبيق وفعّلها من شاشة المواقيت الأول', false);
+    $('me').disabled = true;
+    try { const j = await call({ ...d, only: ep }); say($('msg'), j.sent ? 'اتبعت لجهازك ✓' : 'ما اتبعتش — جرّب تاني', !!j.sent); }
+    catch (e) { say($('msg'), e.message, false); }
+    $('me').disabled = false;
+  };
+
+  $('all').onclick = async () => {
+    const d = data();
+    if (!d.title || !d.body) return say($('msg'), 'اكتب العنوان والنص', false);
+    if (!confirm(`هيتبعت الإشعار ده لـ ${$('subs').textContent} جهاز:\n\n${d.title}\n${d.body}\n\nمتأكد؟`)) return;
+    $('all').disabled = true; say($('msg'), 'جاري الإرسال…', true);
+    try {
+      const j = await call(d);
+      say($('msg'), `اتبعت لـ ${AR(j.sent)} جهاز ✓` + (j.failed ? ` — فشل ${AR(j.failed)}` : '') + (j.gone ? ` — اتشال ${AR(j.gone)} اشتراك قديم` : ''), true);
+      $('subs').textContent = AR(j.subs - j.gone);
+    } catch (e) { say($('msg'), e.message, false); }
+    $('all').disabled = false;
+  };
+
+  if (pass) enter();
+})();
+</script>
+</body>
+</html>
